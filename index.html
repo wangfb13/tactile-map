@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>触觉在物体坐标中替代本体感知 · 原理交互讲解</title>
+<link rel="stylesheet" href="vendor/katex/katex.min.css" onerror="this.href='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css'">
+<style>
+  :root { --ink:#1f2937; --muted:#64748b; --bd:#e5e7eb; --bg:#f7f8fa; --accent:#2563eb; --toc:250px; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; color:var(--ink); background:var(--bg); font:15px/1.75 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+  #toc { position:fixed; top:0; left:0; bottom:0; width:var(--toc); overflow:auto; background:#fff; border-right:1px solid var(--bd); padding:18px 0; font-size:13.5px; }
+  #toc .brand { padding:0 18px 12px; font-weight:700; font-size:15px; line-height:1.4; }
+  #toc .brand small { display:block; font-weight:400; color:var(--muted); font-size:12px; margin-top:4px; }
+  #toc a { display:flex; gap:6px; padding:5px 18px; color:var(--ink); text-decoration:none; border-left:3px solid transparent; line-height:1.45; }
+  #toc a:hover { background:#f1f5f9; }
+  #toc a.cur { border-left-color:var(--accent); background:#eef4ff; }
+  #toc a .n { color:var(--muted); min-width:1.6em; }
+  #toc a .lv { margin-left:auto; color:#f59e0b; font-size:11px; white-space:nowrap; }
+  #toc .grp { padding:12px 18px 4px; color:var(--muted); font-size:12px; letter-spacing:.05em; }
+  main { margin-left:var(--toc); padding:30px 40px 120px; max-width:calc(var(--toc) + 1000px); }
+  section { background:#fff; border:1px solid var(--bd); border-radius:12px; padding:26px 32px; margin:0 0 26px; }
+  h1 { font-size:26px; margin:0 0 6px; line-height:1.35; }
+  h2 { font-size:21px; margin:0 0 4px; display:flex; align-items:baseline; gap:10px; }
+  h2 .lv { font-size:13px; color:#f59e0b; font-weight:400; }
+  h3 { font-size:16px; margin:22px 0 6px; color:#111827; }
+  .sub { color:var(--muted); margin:0 0 14px; }
+  p { margin:8px 0; }
+  code { font:13px/1.4 "SF Mono", Menlo, Consolas, monospace; background:#f3f4f6; padding:1px 5px; border-radius:4px; }
+  pre.code { background:#0f172a; color:#e2e8f0; padding:12px 14px; border-radius:8px; overflow:auto; font:12.5px/1.55 "SF Mono", Menlo, Consolas, monospace; margin:10px 0; }
+  pre.code .c { color:#94a3b8; }
+  pre.code .k { color:#fbbf24; }
+  .box { border-radius:8px; padding:10px 14px; margin:12px 0; font-size:14.5px; }
+  .idea { background:#eff6ff; border:1px solid #bfdbfe; }
+  .warn { background:#fffbeb; border:1px solid #fde68a; }
+  .key { background:#f0fdf4; border:1px solid #bbf7d0; }
+  .box b:first-child { margin-right:4px; }
+  .M { display:block; margin:10px 0; overflow-x:auto; overflow-y:hidden; }
+  table.t { border-collapse:collapse; margin:10px 0; font-size:14px; }
+  table.t th, table.t td { border:1px solid var(--bd); padding:5px 10px; text-align:left; vertical-align:top; }
+  table.t th { background:#f8fafc; }
+  .flow { display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; margin:14px 0; }
+  .flow .st { flex:1 1 150px; border:1px solid var(--bd); border-radius:10px; padding:10px 12px; background:#fafbfc; font-size:13.5px; line-height:1.55; }
+  .flow .st b { display:block; font-size:14.5px; margin-bottom:3px; }
+  .flow .ar { align-self:center; color:var(--muted); font-size:20px; }
+  .flow .st.a { border-color:#93c5fd; background:#eff6ff; } .flow .st.b { border-color:#86efac; background:#f0fdf4; } .flow .st.c { border-color:#fcd34d; background:#fffbeb; } .flow .st.d { border-color:#d8b4fe; background:#faf5ff; }
+  .demo { border:1px solid #dbe3ee; border-radius:10px; margin:16px 0 8px; background:#fcfdfe; overflow:hidden; }
+  .demo::before { content:'▶ 动手试'; display:block; font-size:12px; color:#fff; background:#334155; padding:3px 12px; letter-spacing:.05em; }
+  .demo-ctrl { display:flex; flex-wrap:wrap; gap:6px 18px; padding:10px 14px; border-bottom:1px solid #eef2f7; background:#f8fafc; align-items:center; }
+  .demo-body { padding:10px 14px; overflow-x:auto; }
+  .demo-out { padding:8px 14px 12px; font-size:13.5px; color:#334155; border-top:1px dashed #e2e8f0; }
+  .sl { display:flex; align-items:center; gap:6px; font-size:13px; }
+  .sl .lb { color:#334155; }
+  .sl input { width:120px; }
+  .sl .val { font:12px Menlo, monospace; min-width:3.2em; color:var(--accent); }
+  .ck { display:flex; align-items:center; gap:4px; font-size:13px; cursor:pointer; }
+  button { font:inherit; font-size:13px; border:1px solid #cbd5e1; background:#fff; border-radius:6px; padding:3px 10px; cursor:pointer; }
+  button:hover { background:#f1f5f9; } button.primary { background:var(--accent); color:#fff; border-color:var(--accent); } button:disabled { opacity:.5; }
+  .seg { display:flex; border:1px solid #cbd5e1; border-radius:7px; overflow:hidden; }
+  .seg button { border:0; border-radius:0; border-right:1px solid #e2e8f0; } .seg button:last-child { border-right:0; } .seg button.on { background:var(--accent); color:#fff; }
+  .row { display:flex; flex-wrap:wrap; gap:14px; align-items:flex-start; }
+  .side { flex:1 1 260px; font-size:13.5px; min-width:240px; }
+  .side .lg { display:flex; align-items:center; gap:6px; } .side .lg i { width:18px; height:4px; border-radius:2px; display:inline-block; }
+  .small { font-size:12.5px; color:#475569; }
+  table.kv { border-collapse:collapse; margin:6px 0; font-size:13px; } table.kv td, table.kv th { border-bottom:1px solid #eef2f7; padding:4px 8px; text-align:left; }
+  .jtab table, .mc table { border-collapse:collapse; font-size:12.5px; margin:8px 0; } .jtab td, .jtab th, .mc td, .mc th { border:1px solid #e2e8f0; padding:3px 8px; text-align:center; }
+  .jtab td.pos { background:#dbeafe; } .jtab td.neg { background:#fee2e2; } .mc td:first-child { text-align:left; }
+  td.pos { color:#15803d; } td.neg { color:#b91c1c; }
+  .mats { display:flex; flex-wrap:wrap; gap:10px; margin-top:8px; }
+  .mat { border:1px solid #e2e8f0; border-radius:6px; padding:6px 8px; background:#fff; } .mat .cap { font-size:12px; color:#475569; margin-bottom:2px; }
+  .mat table { border-collapse:collapse; font:11.5px Menlo, monospace; } .mat td { padding:1px 6px; text-align:right; } .mat td.t { color:#b45309; }
+  .quiz { background:#f8fafc; border:1px dashed #cbd5e1; border-radius:8px; padding:8px 14px; margin-top:14px; font-size:14px; }
+  .quiz summary { cursor:pointer; color:#334155; font-weight:600; }
+  .err { color:#b91c1c; background:#fef2f2; padding:8px; margin:8px var(--toc); }
+  .hero { background:linear-gradient(135deg,#eff6ff,#faf5ff); }
+  .tag { display:inline-block; font-size:12px; padding:1px 8px; border-radius:999px; background:#e0e7ff; color:#3730a3; margin-right:4px; }
+  @media (max-width: 900px) { #toc { display:none; } main { margin-left:0; padding:16px; } section { padding:18px; } }
+</style>
+</head>
+<body>
+<nav id="toc">
+  <div class="brand">触觉替代本体感知<small>tacsim 源码原理 · 由易到难</small></div>
+  <div class="grp">入门</div>
+  <a href="#s0"><span class="n">0</span>问题与全局流程<span class="lv">★</span></a>
+  <a href="#s1"><span class="n">1</span>数学工具箱<span class="lv">★</span></a>
+  <a href="#s2"><span class="n">2</span>坐标系与抓位<span class="lv">★★</span></a>
+  <a href="#s3"><span class="n">3</span>触觉读数<span class="lv">★★</span></a>
+  <div class="grp">建图</div>
+  <a href="#s4"><span class="n">4</span>视觉外壳与空间排除<span class="lv">★★</span></a>
+  <a href="#s5"><span class="n">5</span>SDF 与触觉融合<span class="lv">★★★</span></a>
+  <a href="#s6"><span class="n">6</span>因子图联合优化<span class="lv">★★★★</span></a>
+  <div class="grp">部署时修复</div>
+  <a href="#s7"><span class="n">7</span>一次抓取定位<span class="lv">★★★</span></a>
+  <a href="#s8"><span class="n">8</span>递推纠偏 ContactPolicy<span class="lv">★★★★</span></a>
+  <a href="#s9"><span class="n">9</span>该不该动：成功率图<span class="lv">★★★★</span></a>
+  <div class="grp">数据修复 / 力</div>
+  <a href="#s10"><span class="n">10</span>示教轨迹修正<span class="lv">★★★★★</span></a>
+  <a href="#s11"><span class="n">11</span>ForcePolicy<span class="lv">★★★</span></a>
+  <a href="#s12"><span class="n">12</span>源码地图与结果<span class="lv"></span></a>
+</nav>
+
+<main>
+<!-- ============================================================ 0 -->
+<section id="s0" class="hero">
+  <h1>用触觉在物体坐标中替代不准的本体感知</h1>
+  <p class="sub">对应仓库 <code>/mnt/wfb_workspace/tacsim/source_repository</code>。每章先讲直觉，再给公式，再贴出对应源码，最后给一个可以拖动的演示。演示里的计算是把源码算法缩小到 2D 后在浏览器里实时跑的。</p>
+  <h2>0 · 问题与全局流程 <span class="lv">★</span></h2>
+  <h3>一句话</h3>
+  <p>手持示教（UMI）记录的末端位姿来自视觉 SLAM，会漂移、尺度会偏，夹爪开度也不准。策略从这些标签学到的是<b>带偏差的接触</b>。接触时手指挡住相机，视觉看不清几毫米的偏差；而按本体感知去修，用的恰恰是不可靠的信号。</p>
+  <div class="box idea"><b>关键观察：</b>误差真正起作用的地方是接触，而接触恰恰是触觉信息最丰富的地方。触觉读数只取决于"手指相对物体"的真实几何，和机器人状态、SLAM 轨迹都无关。所以把一切都放到<b>物体坐标系</b>里做。</div>
+  <h3>噪声长什么样</h3>
+  <p>仓库 <code>runs/noise_bottle/D1_prereg.md</code> 用一个强度 <span class="m">L</span>（毫米）同时控制五种误差：逐帧随机误差（σ = L/2）、随机游走（到抓取时 σ = L）、沿 +Y 的平滑漂移（0.25L）、以首帧为原点的尺度误差（×(1+0.01L)）、旋转误差（每轴 0.05L 度）。夹爪开度另加 +L/2 mm。所有等级共用同一串底层随机数（种子 27115），所以不同 L 之间可以逐条配对比较。</p>
+  <div id="d-noise"></div>
+  <h3>整体流程：一张地图，三个用法</h3>
+  <div class="flow">
+    <div class="st a"><b>① 建图（离线，每物体一次）</b>腕部 RGB 多视角扫描 + 力控轻触（1 N）+ 自己下达的相对动作 → 视觉外壳 → 夹爪空间排除 → 因子图联合优化位姿与表面 → 触觉贴图。<br><small>第 4–6 章 · <code>vt_map/joint.py</code></small></div>
+    <div class="ar">→</div>
+    <div class="st b"><b>② 部署时修接触位置</b>主策略夹住后暂停 → 触觉+腕图在地图上定位 → 比较"不动"和"修正后"的成功率 → 需要就按七成步长重抓，最多 5 次 → 清空动作缓存交还主策略。<br><small>第 7–9 章 · <code>continuous_live / recursive_live / damped_live</code></small></div>
+    <div class="ar">→</div>
+    <div class="st c"><b>③ 部署时调夹持力</b>主策略给阶段意图，ForcePolicy 根据 30 帧双指力输出未来 6 帧目标力，不读开度。<br><small>第 11 章 · <code>integrations/umi/forcepolicy</code></small></div>
+    <div class="st d"><b>④ 训练前修示教</b>同一张地图在闭合时刻给示教一个触觉锚点，再联合逐帧视觉配准和 UMI 相对运动，在物体坐标里重解整条轨迹和开度。<br><small>第 10 章 · <code>label_fix_replay/pp/graph.py</code></small></div>
+  </div>
+  <div class="box warn"><b>读这份讲解前要知道：</b>仓库里很多实验都按"预注册 → 跑 → 如实报告"的流程做，包括失败的版本（例如示教修正的 P1 首版就没通过，最终版是 P1″ 加上冻结后的留出验证）。本页讲的是最终采用的方法，必要时会提到之前的版本为什么失败。</div>
+</section>
+
+<!-- ============================================================ 1 -->
+<section id="s1">
+  <h2>1 · 数学工具箱 <span class="lv">★</span></h2>
+  <p class="sub">整套系统只用到三样东西：高斯分布、贝叶斯乘法、加权最小二乘。弄懂这一章，后面每一章都是它们的组合。</p>
+  <h3>1.1 似然、后验和"相乘"</h3>
+  <p>把要估计的量记作 <span class="m">g</span>（比如抓位）。每个传感器给出一个<b>似然</b> <span class="m">p(z \mid g)</span>：如果真实抓位是 g，看到这个读数的可能性有多大。两个传感器的噪声互相独立时，贝叶斯公式告诉我们：</p>
+  <span class="M">p(g \mid z_t, z_v) \;\propto\; p(z_t \mid g)\; p(z_v \mid g)\; p(g)</span>
+  <p>取对数后相乘变相加，这就是代码里 <code>logp = tactile/T_t + visual/T_v</code> 的来源。两个高斯相乘还是高斯，精度（方差的倒数）直接相加：</p>
+  <span class="M">\frac{1}{\sigma^2} = \frac{1}{\sigma_t^2} + \frac{1}{\sigma_v^2}, \qquad \mu = \sigma^2\Big(\frac{\mu_t}{\sigma_t^2} + \frac{\mu_v}{\sigma_v^2}\Big)</span>
+  <div id="d-gauss"></div>
+  <h3>1.2 分数怎么变成概率：温度</h3>
+  <p>触觉匹配给出的是相似度分数 <span class="m">s_i</span>（例如余弦），不是概率。用 softmax 转换，温度 <span class="m">T</span> 决定"有多自信"：</p>
+  <span class="M">p_i = \frac{\exp(s_i / T)}{\sum_j \exp(s_j / T)}</span>
+  <div id="d-temp"></div>
+  <h3>1.3 加权最小二乘 = 高斯因子图</h3>
+  <p>如果每个观测都是"若干未知量的线性组合 ≈ 测量值，误差服从 <span class="m">\mathcal N(0,\sigma^2)</span>"，那么最大化所有似然的乘积，就等于最小化</p>
+  <span class="M">\min_x \sum_k \Big(\frac{J_k x - y_k}{\sigma_k}\Big)^2 \;\;\Longleftrightarrow\;\; (J^\top W J)\,x = J^\top W y,\quad W = \mathrm{diag}(1/\sigma_k^2)</span>
+  <p>每一行 <span class="m">J_k</span> 叫一个<b>因子</b>：它只牵涉少数几个变量（比如"相邻两次抓取的相对位移"只牵涉两个位姿）。GTSAM 的 <code>GaussianFactorGraph</code> 做的就是这件事，只是规模大、矩阵稀疏。非线性问题（比如"接触点要落在曲面上"）就每轮在当前估计处线性化一次，反复求解——高斯-牛顿法。</p>
+  <div id="d-ls"></div>
+  <details class="quiz"><summary>小测：为什么因子图里每个因子都要带 σ？</summary><p>σ 决定这个因子的"话语权"（权重 1/σ²）。触觉测到的表面距离可以准到亚毫米，动作执行误差约 0.7 mm，远处的视觉测距可能差几毫米——给它们相同权重，好的信息会被差的淹没。仓库里每个因子的 σ 都是按物理误差来源设定的（第 6、10 章会逐个列出）。</p></details>
+</section>
+
+<!-- ============================================================ 2 -->
+<section id="s2">
+  <h2>2 · 坐标系与抓位参数 <span class="lv">★★</span></h2>
+  <p class="sub">所有修正都用"手相对物体"来表达，所以先要把三个坐标系和一个四维抓位参数搞清楚。</p>
+  <table class="t">
+    <tr><th>坐标系</th><th>怎么定义</th><th>为什么这样定</th></tr>
+    <tr><td><b>O</b> 物体</td><td>h 轴 = 物体主轴（视觉外壳体素协方差最大的特征向量，方向按指令轴向定正负）；原点取可重复确定的几何特征（药瓶：瓶底上方 42 mm）</td><td>只依赖物体几何，换个放置也一样</td></tr>
+    <tr><td><b>H</b> 手</td><td>原点 = 两指面中心的中点；z = 闭合方向；x、y 沿指面</td><td>触觉读数天然在指面上</td></tr>
+    <tr><td><b>TCP</b></td><td>机器人法兰/工具点；与 H 之间是来自夹爪 CAD 的固定变换 X</td><td>最终指令要发给它</td></tr>
+  </table>
+  <p>抓位用四个数描述（<code>core.py · grasp()</code>）：<span class="m">r</span> 沿指面横向、<span class="m">h</span> 沿物体轴、<span class="m">\theta</span> 绕轴方位、<span class="m">\phi</span> 指面转角（只有 USB 用）：</p>
+  <span class="M">T_{OH}(r,h,\theta,\phi) = \begin{bmatrix} R_y(\theta)R_z(\phi) & R_y(\theta)\,[r,\;h,\;0]^\top \\ 0 & 1\end{bmatrix}</span>
+  <p>修正动作是"从当前手位姿走到目标手位姿"的相对变换，再搬到 TCP：</p>
+  <span class="M">\Delta_H = T_{OH,\mathrm{now}}^{-1}\,T_{OH,\mathrm{goal}}, \qquad \Delta_{\mathrm{TCP}} = X\,\Delta_H\,X^{-1}</span>
+  <div id="d-frames"></div>
+  <pre class="code"><span class="c"># work/vt/vt_map/core.py</span>
+<span class="k">def</span> grasp(q, frame):
+    r, h, theta, phi = q
+    a = rot([0, 1, 0], theta)
+    <span class="k">return</span> frame @ transform(a @ rot([0, 0, 1], phi), a @ [r, h, 0])
+
+<span class="c"># work/vt/vt_map/grid.py —— 反过来：从 4×4 位姿读出 (r, h, θ, φ)</span>
+<span class="k">def</span> pose_coordinates(T, frame):
+    T = np.linalg.solve(frame, T)
+    theta = np.arctan2(T[0, 2], T[2, 2]);  phi = np.arctan2(T[1, 0], T[1, 1])
+    r = T[0, 3] * np.cos(theta) - T[2, 3] * np.sin(theta)
+    <span class="k">return</span> np.array([r, T[1, 3], np.rad2deg(theta) % 360, np.rad2deg(phi)])</pre>
+  <div class="box key"><b>要点：</b>药瓶绕轴对称，θ 无意义（代码里 bottle 的周期为 0）；插销有 90° 对称（周期 90），USB 是 180°。残差计算时角度都按周期取模（<code>continuous_live.residual</code>）。</div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section id="s3">
+  <h2>3 · 触觉读数 <span class="lv">★★</span></h2>
+  <p class="sub">每根手指一张 96×128 的压深图（DEXTRA 有限元仿真），外加两轴形变和六维力。建图和定位都先把它变成"局部几何"。</p>
+  <h3>3.1 只在 1 N 时取窗</h3>
+  <p>压深的大小随力变化。为了让不同时刻、不同放置的读数可比，所有建图/定位用的触碰都用力控闭合，<b>两指法向力都在 1.00 ± 0.15 N、连续 4 帧</b>才取窗，深度取窗内中位数（<code>surface.py · native()</code>）。</p>
+  <h3>3.2 从压深到法向和曲率</h3>
+  <p>把像素坐标用标定的仿射 <code>pixel_to_pad_mm</code> 换成毫米，压深 <span class="m">d(u,v)</span> 看成指面上的一张高度图：</p>
+  <span class="M">\text{mask} = d > 0.04\,\text{mm},\qquad \mathbf n \propto \Big(\tfrac{\partial d}{\partial u},\; \tfrac{\partial d}{\partial v},\; 1\Big),\qquad \kappa = \tfrac{\partial n_u}{\partial u} + \tfrac{\partial n_v}{\partial v}</span>
+  <p>再把掩码内的像素抬到 3D（<code>patches()</code>：<span class="m">(u, v, -d)</span>，按指面安装方向旋转），就得到了一小片"手指摸到的物体表面"，每片最多取约 60 个点用于建图。</p>
+  <h3>3.3 描述子</h3>
+  <p>定位时要比较两张压深图像不像：先 4×4 平均池化到 24×32，再除以范数（<code>localization.py · encode()</code>），两指拼接后再除以 √2。<b>单位化</b>让描述子只看形状、不看力的大小；余弦相似度就是两个描述子的内积。</p>
+  <div id="d-tactile"></div>
+  <div class="box idea"><b>直觉：</b>光滑瓶身上，沿 h 上下滑动手指，压深图一模一样——触觉在这个方向"多对一"；而沿 r 横向滑动，接触条带在指面上平移，非常敏感。所以"触觉定横向、视觉补轴向"不是经验，而是几何决定的。</div>
+</section>
+
+<!-- ============================================================ 4 -->
+<section id="s4">
+  <h2>4 · 建图①：视觉外壳与夹爪空间排除 <span class="lv">★★</span></h2>
+  <p class="sub">没有 CAD，第一步先从腕部图像粗略雕出物体的形状。</p>
+  <h3>4.1 采集</h3>
+  <p>每个放置：先两指轻触得到原点 t0（按压深分布居中），然后腕部相机绕物体扫描 12 个方位 × 2 个倾角 = 24 张图，记录累计的相对动作；再在 (r, h, θ) 网格上做约 52 次 1 N 力控触碰，每次同时拍一张腕图；每 8 次回 t0 检查一次。四个建图放置（301–304）的数据合在一起建一张图。</p>
+  <h3>4.2 Space carving（<code>vision.py · hull()</code>）</h3>
+  <p>在 −54…54 mm、步长 1.6 mm 的体素格里，把每个体素投影到每一张图上：落在<b>绿幕背景</b>说明这条视线上没有物体，记一票 miss；落在<b>物体</b>上记一票 hit；落在<b>夹指或暗区</b>（unknown）上什么都不记。</p>
+  <span class="M">\text{solid} = \big(\text{misses} \le \max(1,\, 0.08N)\big)\;\wedge\;\big(\text{hits} \ge \max(3,\, 0.15N)\big)</span>
+  <p>然后只保留最大连通块，取边界体素；物体主轴用实心体素的协方差矩阵最大特征向量（PCA）。尺度来自相对动作，而不是图像本身——这就是"不需要 CAD"的意思。</p>
+  <h3>4.3 为什么会长出"伪凸沿"，怎么删掉</h3>
+  <p>腕部相机和夹指一起运动，夹指总出现在图像的同一片区域，而且扫描时正好跨在物体两侧。物体轮廓边缘的视线经常被夹指挡住 → 这些体素拿不到 miss → 永远不会被切掉。修正版（<code>bottle_refit</code> / space_fix）的思路很朴素：<b>夹指本身占据的空间一定是空的</b>。按夹爪 URDF 里实际的 Link4、Link5 碰撞件，排除三类体素：扫描时夹指内部、抓取时夹指内部、闭合时扫过的空间；两侧刚体各内缩约 2 mm 以保护软膜接触层。</p>
+  <div id="d-hull"></div>
+  <pre class="code"><span class="c"># work/vt/vt_map/vision.py（节选）</span>
+misses[idx] += ~mask[pix] & ~occ[pix]      <span class="c"># 背景：既不是物体也不是遮挡</span>
+hits[idx]   += mask[pix]
+solid = (misses <= max(1, int(0.08 * len(views)))) & (hits >= max(3, 0.15 * len(views)))
+<span class="c"># work/vt/vt_map/joint.py：空间排除后，SDF 还要和"离空闲空间的距离"取 max</span>
+solid &= ~free_space
+np.maximum(field, clearance, out=field)</pre>
+  <table class="t"><tr><th>体素排除来源（药瓶）</th><th>体素数</th></tr><tr><td>扫描时夹指占据</td><td>116,088</td></tr><tr><td>抓取时夹指占据</td><td>100,045</td></tr><tr><td>闭合扫掠</td><td>6,462</td></tr><tr><td>三项并集</td><td>175,478（四个放置落入 CAD 内部的均为 0 个）</td></tr></table>
+</section>
+
+<!-- ============================================================ 5 -->
+<section id="s5">
+  <h2>5 · 建图②：有符号距离场与触觉融合 <span class="lv">★★★</span></h2>
+  <p class="sub">视觉外壳是粗的；触觉在摸到的地方准到亚毫米。要把两者合成一张表面，最方便的表示是有符号距离场（SDF）。</p>
+  <h3>5.1 SDF</h3>
+  <p>每个格点存"到表面的距离"，外正内负，表面就是零等值面：</p>
+  <span class="M">\phi(\mathbf x) = \big(\mathrm{edt}(\neg\text{solid}) - \mathrm{edt}(\text{solid})\big)\cdot \Delta</span>
+  <p>好处：表面可以像普通数组一样做加权平均、插值、取梯度（梯度方向就是法向）；最后用 marching tetrahedra 抽成三角网格（<code>surface.py · mesh()</code>）。</p>
+  <h3>5.2 触觉融合（<code>joint.py · fuse()</code>）</h3>
+  <p>每个触点 <span class="m">\mathbf p_k</span> 带一个法向 <span class="m">\mathbf n_k</span>。对靠近表面的格点 <span class="m">\mathbf x</span>（|φ| &lt; 6 mm），找最近的 8 个触点，只要最近的在 2.8 mm 以内：</p>
+  <span class="M">w_k \propto e^{-\frac12 (d_k/1.1)^2},\quad \mu = \sum_k w_k\,(\mathbf x - \mathbf p_k)\cdot\mathbf n_k,\quad \tau = \mathrm{clip}\Big(\frac{2.8 - d_{\min}}{1.5}, 0, 1\Big)</span>
+  <span class="M">\phi_{\text{new}} = (1-\tau)\,\phi_{\text{vis}} + \tau\,\mu,\qquad \sigma = \sqrt{\textstyle\sum_k w_k(v_k-\mu)^2 + 0.15^2} + 0.05\,\tau + 1.6\,(1-\tau)</span>
+  <p><span class="m">(\mathbf x - \mathbf p_k)\cdot \mathbf n_k</span> 就是"把触点看成一小块切平面时，x 到这块平面的有符号距离"。<span class="m">\tau</span> 让触觉的影响在 1.3–2.8 mm 之间平滑过渡到视觉，不会在边界处形成台阶。同时保存每个格点的不确定度 σ：有触觉支持的地方约 0.2 mm，只有视觉的地方 1.6 mm。</p>
+  <div id="d-sdf"></div>
+  <div class="box warn"><b>负结果（报告里写得很清楚）：</b>几何变准了，不代表"预测的触觉"变准了。药瓶修正版在 55 个有实测的格子上用 DEXTRA 从重建网格推算压深图，与实测的余弦没有一格过 0.80。所以定位用的触觉贴图<b>只用实测印迹</b>，不用推算填空。</div>
+</section>
+
+<!-- ============================================================ 6 -->
+<section id="s6">
+  <h2>6 · 建图③：因子图联合优化 <span class="lv">★★★★</span></h2>
+  <p class="sub">相机位姿和抓取位姿都来自"自己下达的动作"，执行误差约 0.7 mm RMS，t0 本身也偏 0.5–1 mm。表面是用这些位姿拼出来的，位姿又要靠表面来校正——所以两者交替求解。</p>
+  <h3>6.1 未知量</h3>
+  <ul>
+    <li>每个建图放置一个 6 维偏移 <span class="m">o_b</span>（第一个放置强约束为 0，定义物体坐标）</li>
+    <li>每张扫描图、每次抓取一个 6 维位姿增量 <span class="m">\delta_j</span>（3 平移 + 3 旋转）</li>
+    <li>每次抓取每根手指一个闭合方向偏移（"指面到底在哪"是个 nuisance 变量，因为软膜会变形）</li>
+  </ul>
+  <h3>6.2 因子（<code>joint.py · run()</code>，括号里是 σ）</h3>
+  <table class="t">
+    <tr><th>因子</th><th>含义</th><th>σ</th></tr>
+    <tr><td><code>t0</code></td><td>放置偏移不要乱跑</td><td>平移 0.8 mm / 旋转 0.025 rad；第一个放置 ×0.01</td></tr>
+    <tr><td><code>reference_command</code></td><td>位姿 ≈ 指令 + 放置偏移</td><td>同上</td></tr>
+    <tr><td><code>motion</code></td><td>同一放置、同类观测的相邻两次，相对增量 ≈ 指令的相对增量</td><td>×1.35</td></tr>
+    <tr><td><code>damping</code></td><td>每轮增量不要太大</td><td>×2</td></tr>
+    <tr><td><code>silhouette</code></td><td>当前表面投影到图像的外轮廓，应落在图像轮廓上（用图像距离场的梯度做雅可比）</td><td>2.4 px</td></tr>
+    <tr><td><code>closure_prior</code></td><td>指面偏移先验</td><td>1.5 mm</td></tr>
+    <tr><td><code>touch_surface</code></td><td>触觉点云代入当前 SDF，应该 = 0；雅可比 <span class="m">[\nabla\phi,\; (\mathbf p-\mathbf o)\times\nabla\phi]</span></td><td>1.15 mm</td></tr>
+    <tr><td><code>overlap</code></td><td>相距 &lt; 6.1 mm、方位相同的两次触碰，重叠的触觉点应沿法向对齐（法向夹角余弦 &gt; 0.92、距离 &lt; 1.1 mm 的点 ≥ 8 个且占 ≥ 28%）</td><td>1.25 mm</td></tr>
+  </table>
+  <h3>6.3 一轮迭代</h3>
+  <span class="M">\delta^\star = \arg\min_\delta \sum_k \Big\|\frac{J_k\,\delta - y_k}{\sigma_k}\Big\|^2,\qquad \delta \leftarrow \delta^\star\cdot\min\!\Big(1, \frac{2}{1+\text{it}}\Big),\quad \|\delta_{\text{trans}}\| \le 1.2,\; \|\delta_{\text{rot}}\| \le 0.04</span>
+  <p>更新位姿后：第 3、9、17 轮用新的相机位姿重算视觉外壳；每一轮都用新的抓取位姿重新做第 5 章的触觉融合，得到新的 SDF，下一轮的 <code>touch_surface</code> 和 <code>silhouette</code> 就在新表面上线性化。最多 24 轮，最大平移更新 &lt; 0.04 mm 停。</p>
+  <div id="d-graph"></div>
+  <pre class="code"><span class="c"># work/vt/vt_map/joint.py（节选）：触觉点代入 SDF 的因子</span>
+p, n = touch_points(t, s)
+res = sample(field, p, axis)                              <span class="c"># 当前 SDF 在触点处的值，理想为 0</span>
+gr = np.column_stack([sample(a, p, axis) <span class="k">for</span> a <span class="k">in</span> gradients])
+keep = (abs(res) < 3) & (np.linalg.norm(gr, axis=1) > 0.25)
+J = row_jac(p[keep], gr[keep], t["T"][:3, 3])           <span class="c"># [∇φ, (p−o)×∇φ]：平移 + 绕手原点旋转</span>
+g.add("touch_surface", [(j, J), (wid, (gr @ t["T"][:3, 2])[:, None])], -res[keep], 1.15)</pre>
+  <table class="t"><tr><th>物体</th><th>扫描图 / 抓取</th><th>网格顶点</th><th>有邻近触觉的顶点</th><th>轮数 / 末轮更新</th></tr>
+  <tr><td>插销</td><td>96 / 208</td><td>9,634</td><td>35.7%</td><td>14 / 0.033 mm</td></tr><tr><td>药瓶</td><td>96 / 208</td><td>31,708</td><td>12.3%</td><td>24 / 0.045 mm（到上限）</td></tr><tr><td>USB</td><td>96 / 624</td><td>5,302</td><td>63.6%</td><td>17 / 0.040 mm</td></tr></table>
+  <h3>6.4 触觉贴图（建图的最后一步）</h3>
+  <p>表面和位姿定下来后，把每次实测触碰的压深、法向、曲率按修正后的位姿投到表面上（<code>continuous_surface.py · Charts.add</code>）。药瓶、插销用"高度 h × 方位角"的柱面展开图（0.5 mm × 2°），USB 用两个大面的平面展开图。每个像素找最近的表面点（≤ 3.2 mm），权重 <span class="m">w = e^{-\frac12(d/1.6)^2}\cdot\max(\text{depth}, 0.01)</span>，累加 <span class="m">[1, d, \mathbf n, \kappa]</span>。没摸到的格子留空——不靠推算补。</p>
+</section>
+
+<!-- ============================================================ 7 -->
+<section id="s7">
+  <h2>7 · 部署①：只摸一次，认出抓位 <span class="lv">★★★</span></h2>
+  <p class="sub">主策略夹住物体的那一刻，只有当前这一帧的双指压深和一张腕图。不读关节角、末端位姿或开度。</p>
+  <h3>7.1 触觉似然：在展开图上平移比对</h3>
+  <p>对候选抓位网格 <span class="m">(r, h)</span>（0.5 mm 间隔，θ 按对称性处理），把实测的每个指面像素按该抓位放到展开图上，读出贴图在那里的压深和法向，和实测比较（<code>Charts.match</code>）：</p>
+  <span class="M">s_t(r,h) = \sum_{\text{两指}}\;\sum_{\text{像素}} m_i\Big[\,0.75 - 0.25\,\hat d_i^2,\;\; 0.5\,\hat d_i,\;\; 1,\;\; \mathbf n_i\,\Big]\cdot\Big[\,\text{sup},\;\; \text{sup}\cdot\hat d^{\text{map}},\;\; -0.25\,\text{sup}\,(\hat d^{\text{map}})^2,\;\; 0.25\,\text{sup}\,\mathbf n^{\text{map}}\,\Big]</span>
+  <p>其中 <span class="m">m_i</span> 是按覆盖率归一的权重（每指总权重 0.5），<span class="m">\hat d</span> 是除以训练集 95 分位深度后的压深，sup 是贴图在该处"有没有被摸过"。展开后这是一个关于 <span class="m">-\tfrac14(\hat d - \hat d^{\text{map}})^2</span> 的二次型加法向内积：深度越接近、法向越一致，分越高；没摸过的地方贡献 0（既不加分也不扣分）。</p>
+  <h3>7.2 视觉似然：遮掉手指后配准轮廓</h3>
+  <p>把当前腕图的物体轮廓（遮掉夹指附近）和建图时的参考图逐张做 2D 配准（平移 + 不超过 ±15° 的旋转，类似 ICP），得到"图像要挪多少"。建图时每张参考图都知道自己的指令抓位，所以可以用<b>岭回归</b>学出"图像位移 → 抓位偏移"的线性映射（<code>Visual.regress</code>）。取最像的 6 张参考图投票，每票是一个高斯，合起来就是视觉似然。</p>
+  <h3>7.3 融合与置信度</h3>
+  <span class="M">\log p(r,h) = \frac{s_t(r,h)}{T_t} + \frac{\log p_v(r,h)}{T_v} + \text{const},\qquad \text{conf} = \sum_{|r-\hat r|\le 2,\;|h-\hat h|\le 2} p(r,h)</span>
+  <p>估计取后验最大格；置信度是估计周围任务容差盒子（±2 mm）里的概率质量，低于 0.50 就判为"不确定"。两个温度 <span class="m">T_t, T_v</span> 都用留一放置交叉验证挑。</p>
+  <div id="d-loc"></div>
+</section>
+
+<!-- ============================================================ 8 -->
+<section id="s8">
+  <h2>8 · 部署②：递推纠偏（ContactPolicy） <span class="lv">★★★★</span></h2>
+  <p class="sub">定位之后要动：开爪、平移、再闭爪，再摸一次……这是一个带动作的贝叶斯滤波。</p>
+  <h3>8.1 预测 + 更新（<code>recursive_live.py</code>）</h3>
+  <p>上一次的后验 <span class="m">p_{k-1}(g)</span>，下达修正 <span class="m">u_k</span> 后，抓位变成 <span class="m">g + u_k</span> 再加上执行误差（平移 σ = √(0.7² + 0.5²) ≈ 0.86 mm，角度 5°）：</p>
+  <span class="M">\bar p_k(g') = \sum_g p_{k-1}(g)\;\underbrace{\int_{\text{cell}(g')} \mathcal N\big(x;\; g + u_k,\; \sigma^2\big)\,dx}_{\text{逐格积分：}\ \Phi(\text{hi}) - \Phi(\text{lo})},\qquad p_k(g) \propto \bar p_k(g)\cdot L_k(g)</span>
+  <p>第一次触摸时没有先验，后验就是似然本身。每个轴的转移是一个 n×n 矩阵，按维度依次乘（张量积），角度轴按周期回绕。</p>
+  <h3>8.2 动作：七成步长 + 内缩停止区（<code>damped_live.py</code>）</h3>
+  <span class="M">u = \mathrm{clip}\big(0.70 \cdot (g^\star - \hat g),\; \pm[3,\, 6,\, 45^\circ,\, 8^\circ]\big),\qquad \text{停止：}\ |\hat r|,|\hat h| \le 1.5\ \text{mm},\ |\hat\theta| \le 10^\circ</span>
+  <p>为什么只走七成？估计本身有误差，执行也有误差。全步长时，一次估计偏 2 mm 就会直接越过目标，下一次再反向越过——容易来回振荡。走七成相当于给估计打个折，配合递推，几次之后估计越来越准。停止区比任务容差（±2 mm）内缩到 ±1.5 mm，留出余量给执行误差。最多 5 次；之后<b>清空主策略的动作缓存和时间集成队列</b>，从新观测交还，否则旧的错误动作块会把修正抵消。</p>
+  <div id="d-rec"></div>
+  <pre class="code"><span class="c"># work/vt/vt_map/damped_live.py（全文核心）</span>
+<span class="k">class</span> DampedReader(RecursiveReader):
+    <span class="k">def</span> within(self, estimate):
+        residual = np.abs(self.residual(estimate))
+        <span class="k">return</span> bool(residual[0] <= 1.5 <span class="k">and</span> residual[1] <= 1.5 <span class="k">and</span> residual[2] <= 10.)
+    <span class="k">def</span> action(self, estimate):
+        limit = np.asarray(CFG["step_limit"])            <span class="c"># [3, 6, 45, 8]</span>
+        self.command = np.clip(.70 * self.residual(estimate), -limit, limit)
+        <span class="k">return</span> self.command.copy()</pre>
+  <div class="box key"><b>结果（6 个新放置，每物体 144 个起点，修回 ±2 mm）：</b>本方法 插销 110/144、药瓶 125/144；仅视觉 20/144、58/144；无地图触觉伺服 15/144、20/144。按任务容差，24 个初始合格起点无一被修出容差。</div>
+</section>
+
+<!-- ============================================================ 9 -->
+<section id="s9">
+  <h2>9 · 部署③：该不该动 <span class="lv">★★★★</span></h2>
+  <p class="sub">"抓到目标点"不是目的，"下游任务成功"才是。目标区域和"要不要介入"都应该由成功率决定。</p>
+  <h3>9.1 成功率图</h3>
+  <p>把每个历史回合的"真实接触坐标 (r, h)"和"直接继续时第一阶段是否成功（0/1）"拿来，拟合一个<b>二项 GP 分类器</b>：潜函数 <span class="m">f(r,h) \sim \mathcal{GP}(0, k)</span>，成功概率 <span class="m">\sigma(f)</span>。后验不是高斯，用 Laplace 近似：牛顿法找后验众数 <span class="m">\hat f</span>，在众数处用二阶展开得到高斯。</p>
+  <span class="M">\hat f = \arg\max_f \Big[\sum_i \log\sigma\big(y_i^{\pm} f_i\big) - \tfrac12 f^\top K^{-1} f\Big],\qquad \bar p_* \approx \sigma\!\Big(\frac{\mu_*}{\sqrt{1 + \pi\sigma_*^2/8}}\Big)</span>
+  <h3>9.2 决策规则（U2）</h3>
+  <span class="M">p_{\text{stay}} = \sum_g p_{\text{stay}}(g)\;p(g \mid z),\qquad \text{移动} \iff S_{\text{move}} - p_{\text{stay}} > 0.10</span>
+  <p><span class="m">S_{\text{move}}</span> 来自另一张图（"修正后交还"的成功率，滴管为 0.576）。决定不动时，<b>不发任何夹爪或手臂指令、不清缓存、不额外调用策略</b>——和直接继续完全一样。</p>
+  <div id="d-dec"></div>
+  <table class="t"><tr><th>滴管（240 起点，第一阶段成功）</th><th>直接继续</th><th>原地重抓</th><th>本方法（T1）</th><th>专家修正</th></tr><tr><td>合计</td><td>73</td><td>94</td><td>125（+21.7 个百分点 [13.3, 34.2]）</td><td>147</td></tr></table>
+  <p class="small">本方法相对原地重抓 +12.9 [+3.3, +23.3]，说明收益不只来自"重新夹一次"。L = 0 时为 −10.4，区间跨零——U 系列就是为了解决这个问题，但第一版 U2 因 p_stay 被低估反而更差（52–53/240），这是论文"讨论与局限"里写的正在验证的改进。</p>
+</section>
+
+<!-- ============================================================ 10 -->
+<section id="s10">
+  <h2>10 · 训练前：修正手持示教 <span class="lv">★★★★★</span></h2>
+  <p class="sub">同一套"物体坐标 + 触觉锚点"思想用在数据上：不去追究世界坐标里 SLAM 错在哪，而是直接在物体坐标里重解手的轨迹。</p>
+  <h3>10.1 为什么首版（P1）失败</h3>
+  <p>P1 用 7 帧视觉配准估计瓶子在示教坐标里的位置，再用闭合时的手物关系，把修正量从第 0 帧到闭合帧<b>线性摊开</b>。结果闭合帧标签误差从 27.75 降到 17.43 mm，但回放时瓶子在闭合前就被碰飞了。诊断：视觉配准在相机坐标里只差 0.3–0.8 像素，可一旦用<b>带噪的腕轨迹</b>把它搬进示教坐标，误差就到了 16 mm。教训：<b>所有观测都要直接表达为"手相对物体"，绕道世界坐标就会把漂移带进来。</b></p>
+  <h3>10.2 最终版（P1″，<code>label_fix_replay/pp/graph.py</code>）：逐帧位姿图</h3>
+  <p>未知量：闭合前每一帧的手位姿修正（6 维），加上每 12 帧一个<b>运动偏置节点</b>（6 维，帧间线性插值）。用 <code>scipy.least_squares</code>（稀疏雅可比、信赖域）求解：</p>
+  <table class="t">
+    <tr><th>残差</th><th>公式</th><th>σ / 说明</th></tr>
+    <tr><td>相邻运动</td><td><span class="m">R_k^\top(t_{k+1}-t_k) - dp_k - b(k)</span>，旋转同理</td><td><span class="m">\sigma_{dp} = \max(0.7,\ 0.5L\sqrt2)</span>：逐帧随机误差 L/2 做差后放大 √2</td></tr>
+    <tr><td>偏置先验 / 游走</td><td><span class="m">b_0 / q,\;\; (b_{i+1}-b_i)/(\sqrt{\Delta k}\,q)</span></td><td><span class="m">q = 0.035\,\sigma_{dp}</span>：偏置只能缓慢变化，吸收游走、漂移、尺度</td></tr>
+    <tr><td>视觉配准</td><td>相机光心位置差，投到相机坐标后按轴除 σ</td><td>横向 <span class="m">\sigma_{uv} = \max(1, \text{range}\cdot px/f_x)</span>；视线方向 <span class="m">\sigma_r = \mathrm{hypot}\big(\text{range}\sqrt2\,\mathrm{hypot}(px,0.5)/\text{size},\ 0.012\,\text{range}\big)</span> —— 远处沿视线最不准</td></tr>
+    <tr><td>倾斜</td><td>瓶轴在手系中的方向一致</td><td>max(0.9°, 2px/size)</td></tr>
+    <tr><td>闭合锚点</td><td><span class="m">t_c + R_c\,\text{mid} - a</span></td><td>σ = (1, 1, σ<sub>n</sub>) mm：触觉+视觉在贴图上定位（<code>anchor.py</code>），闭合方向由视觉协方差投影</td></tr>
+    <tr><td>指面不穿透</td><td><span class="m">\min(\mathrm{sdf}(\text{指面点}) - 0.15,\ 0)/0.08</span></td><td>主动集：穿透的点逐轮加入；最后对仍穿透的帧用 SLSQP 投影到最近可行位置</td></tr>
+    <tr><td>yaw 规范</td><td>绕瓶轴方位跟随首帧配准</td><td>0.01 rad（对称物体的规范自由度）</td></tr>
+  </table>
+  <div id="d-traj"></div>
+  <h3>10.3 开度：地图宽度 + 压深 + 顺应性</h3>
+  <div id="d-jaw"></div>
+  <h3>10.4 搬运段</h3>
+  <p>闭合之后、松爪之前，触觉余弦两指都 ≥ 0.95 且力 &gt; 0.025 N 的稳定段，保持闭合时的手物变换；物体的全局运动仍由原增量传播（所以搬运段的漂移没修，这是论文局限之一）。最后按原数据的 6 帧间隔、32 帧动作窗口重新编码成相对动作。</p>
+  <div class="box key"><b>结果（冻结方法后的 10 个留出放置，开环回放入框）：</b>L4/L6/L10 原始标签 0/10，修正标签 6/10、8/10、8/10（失败的都是重瓶，只因"全程"稳定性扣分；均已抓起并放进正确颜色的筐），干净标签 10/10。用 L10 标签训练 ACT：原始 0/12 抓起 → 修正 12/12 抓起，但只有 1/12 入框——因为搬运段没修。</div>
+</section>
+
+<!-- ============================================================ 11 -->
+<section id="s11">
+  <h2>11 · ForcePolicy：意图条件的触觉力策略 <span class="lv">★★★</span></h2>
+  <p class="sub">开度不准，那就不控开度、直接控力。难点不在控制，而在"什么时候该变力"。</p>
+  <p>主策略给出阶段意图（挤压排气 / 松开吸液 / 拿稳 / 排液）。ForcePolicy 输入意图和最近 30 帧双指六维力，输出未来 6 帧（0.2 s）的目标法向力，由以触觉闭环的力跟踪控制器执行。模型都很小，例如仓库里只看历史的 H6 版本（<code>runs/dropper_umi100/forcepolicy_h6_v1</code>）是约 2.5 万参数的 MLP。</p>
+  <span class="M">\hat F_{t+1:t+6} = \pi\big(\text{intent}_t,\; F_{t-29:t}\big)</span>
+  <div id="d-force"></div>
+  <table class="t"><tr><th>方法（阶段由程序给定，12 个配对起点）</th><th>吸排均达 20%</th></tr><tr><td>跟踪示教力</td><td>12/12</td></tr><tr><td>只看触觉历史（H6）</td><td>2/12</td></tr><tr><td>意图条件，原力区间、无时刻变体（S1）</td><td>0/12</td></tr><tr><td>意图条件，修正力区间 + 时刻变体（4 个模型）</td><td>12/12</td></tr></table>
+  <p class="small">两个修正：① 训练时把阶段切换时刻随机提前/推迟，让"意图变化"和"触觉变化"在时间上错开；② 标签和力区间统一用同一物理量（指尖实测法向力）。阶段指令提前或推迟 15 帧时，降力时刻随之移动，误差中位数 1–5 帧。</p>
+</section>
+
+<!-- ============================================================ 12 -->
+<section id="s12">
+  <h2>12 · 源码地图与关键数字</h2>
+  <p class="sub">按"概念 → 文件 → 函数"查源码。路径相对 <code>source_repository/</code>；<code>work/vt/vt_map</code> 是本机开发版，<code>synthetic_system/validation_h1518/vt_map</code> 是 ECS 运行版，核心文件相同。</p>
+  <table class="t">
+    <tr><th>概念</th><th>文件</th><th>函数 / 关键常数</th></tr>
+    <tr><td>抓位参数、相机投影</td><td>work/vt/vt_map/core.py、grid.py</td><td>grasp()、project()（鱼眼 4 参数）、pose_coordinates()</td></tr>
+    <tr><td>压深→掩码/法向/曲率</td><td>surface.py</td><td>native()：1±0.15 N、掩码 0.04 mm；patches()</td></tr>
+    <tr><td>视觉外壳</td><td>vision.py</td><td>classify()（绿幕/暗区）、hull()：1.6 mm、8%/15% 规则</td></tr>
+    <tr><td>SDF、等值面、网格</td><td>surface.py</td><td>signed()、boundary()、mesh()</td></tr>
+    <tr><td>联合优化 + 触觉融合</td><td>joint.py</td><td>run()（GTSAM，24 轮）、fuse()（2.8 / 1.1 / 1.5 mm）、image_rows()（轮廓因子）</td></tr>
+    <tr><td>空间排除</td><td>work/vt/vt_map/bottle_refit/、space_*.py</td><td>free_space 掩码传入 joint.run()</td></tr>
+    <tr><td>触觉贴图与匹配</td><td>continuous_surface.py</td><td>Charts.add()、Charts.match()（0.5 mm）</td></tr>
+    <tr><td>视觉定位</td><td>continuous_visual.py</td><td>registration()、Visual.regress()（岭回归）、Visual.match()</td></tr>
+    <tr><td>在线读出</td><td>continuous_live.py、continuous_run.py</td><td>LiveReader.sense()、read()、TOL=[2,2,15,6]</td></tr>
+    <tr><td>递推 / 七成步长</td><td>recursive_live.py、damped_live.py</td><td>transition()、update()；0.70、停止 1.5 mm</td></tr>
+    <tr><td>常数配置</td><td>config/vt_map/measured_recover.json</td><td>step_limit [3,6,45,8]、max_moves 5、confidence_mass 0.5</td></tr>
+    <tr><td>动不动决策</td><td>docs/dropper_noise/U_prereg.md、U_summary.md</td><td>Laplace GP、S_move 0.576、余量 0.10</td></tr>
+    <tr><td>示教修正</td><td>work/label_fix_replay/pp/graph.py、anchor.py、force_cal.py、vision.py</td><td>逐帧位姿图、闭合锚点、开度顺应性</td></tr>
+    <tr><td>留出验证与训练</td><td>work/label_fix_replay/holdout_E/</td><td>replay / score / train_policy</td></tr>
+    <tr><td>ForcePolicy</td><td>integrations/umi/forcepolicy、docs/dropper_force/</td><td>30 帧历史 → 6 帧目标力</td></tr>
+    <tr><td>报告</td><td>outputs/视觉触觉三维建图/阶段报告/、docs/label_fix_replay/、docs/dropper_noise/</td><td>各实验预注册、逐起点表</td></tr>
+  </table>
+  <h3>建议的读码顺序</h3>
+  <p><span class="tag">1</span><code>core.py</code> → <span class="tag">2</span><code>surface.py</code> → <span class="tag">3</span><code>vision.py</code> → <span class="tag">4</span><code>joint.py</code>（先读 <code>fuse</code>，再读 <code>run</code> 的循环体）→ <span class="tag">5</span><code>continuous_surface.py</code> → <span class="tag">6</span><code>continuous_visual.py</code> → <span class="tag">7</span><code>continuous_live.py</code> → <span class="tag">8</span><code>recursive_live.py</code> + <code>damped_live.py</code>（加起来不到 100 行）→ <span class="tag">9</span><code>label_fix_replay/pp/graph.py</code>（最难，先看 <code>residual()</code>）。</p>
+  <div class="box warn"><b>说明：</b>本页演示是教学用的缩小版：2D、只做平移、药瓶轮廓是示意尺寸，ForcePolicy 演示是机制示意模型，不是训练好的网络。公式、阈值、σ 和步长按源码取值；文中引用的实验数字都来自仓库里的报告。</div>
+</section>
+</main>
+
+<script src="vendor/katex/katex.min.js"></script>
+<script>if (!window.katex) document.write('<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"><\/script>');</script>
+<script src="app.js"></script>
+<script src="app2.js"></script>
+<script src="app3.js"></script>
+</body>
+</html>
