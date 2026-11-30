@@ -77,6 +77,7 @@
   .tag { display:inline-block; font-size:12px; padding:1px 8px; border-radius:999px; background:#e0e7ff; color:#3730a3; margin-right:4px; }
   @media (max-width: 900px) { #toc { display:none; } main { margin-left:0; padding:16px; } section { padding:18px; } }
 </style>
+<link rel="stylesheet" href="notes.css">
 </head>
 <body>
 <nav id="toc">
@@ -101,6 +102,11 @@
 </nav>
 
 <main>
+<div id="notes-tools" class="notes-toolbar" hidden>
+  <button type="button" class="primary" id="notes-add" aria-pressed="false">＋ 插入提问或备注</button>
+  <button type="button" id="notes-open">我的标注 <span id="notes-count">0</span></button>
+  <span id="notes-status" role="status"></span>
+</div>
 <!-- ============================================================ 0 -->
 <section id="s0" class="hero">
   <h1>用触觉在物体坐标中替代不准的本体感知</h1>
@@ -390,12 +396,36 @@ g.add("touch_surface", [(j, J), (wid, (gr @ t["T"][:3, 2])[:, None])], -res[keep
   <p><span class="tag">1</span><code>core.py</code> → <span class="tag">2</span><code>surface.py</code> → <span class="tag">3</span><code>vision.py</code> → <span class="tag">4</span><code>joint.py</code>（先读 <code>fuse</code>，再读 <code>run</code> 的循环体）→ <span class="tag">5</span><code>continuous_surface.py</code> → <span class="tag">6</span><code>continuous_visual.py</code> → <span class="tag">7</span><code>continuous_live.py</code> → <span class="tag">8</span><code>recursive_live.py</code> + <code>damped_live.py</code>（加起来不到 100 行）→ <span class="tag">9</span><code>label_fix_replay/pp/graph.py</code>（最难，先看 <code>residual()</code>）。</p>
   <div class="box warn"><b>说明：</b>本页演示是教学用的缩小版：2D、只做平移、药瓶轮廓是示意尺寸，ForcePolicy 演示是机制示意模型，不是训练好的网络。公式、阈值、σ 和步长按源码取值；文中引用的实验数字都来自仓库里的报告。</div>
 </section>
+<div id="notes-unplaced"></div>
 </main>
+
+<dialog id="note-editor" class="notes-dialog" aria-labelledby="note-editor-title">
+  <form id="note-form">
+    <h2 id="note-editor-title">插入标注</h2>
+    <p id="note-location" class="notes-location"></p>
+    <label for="note-kind">类型</label>
+    <select id="note-kind"><option value="question">提问</option><option value="remark">备注</option></select>
+    <label for="note-body">内容</label>
+    <textarea id="note-body" rows="5" required placeholder="写下你的问题或想法…"></textarea>
+    <p class="notes-error" id="note-error" role="alert" hidden></p>
+    <div class="notes-actions">
+      <button type="button" id="note-cancel">取消</button>
+      <button type="submit" class="primary">保存标注</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="notes-index" class="notes-dialog" aria-labelledby="notes-index-title">
+  <h2 id="notes-index-title">我的标注</h2>
+  <p class="small">标注保存在当前浏览器，点击一条即可回到正文。</p>
+  <div id="notes-list"></div>
+  <form method="dialog" class="notes-actions"><button class="primary">关闭</button></form>
+</dialog>
 
 <script src="vendor/katex/katex.min.js"></script>
 <script>if (!window.katex) document.write('<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"><\/script>');</script>
 <script src="app.js"></script>
 <script src="app2.js"></script>
+<script src="notes.js"></script>
 <script src="app3.js"></script>
 </body>
 </html>
